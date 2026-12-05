@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#352e43">
+  <meta name="description" content="查看并参加 Peco 林间小站分享的免费抽奖。">
+  <title>抽奖活动 · Peco</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css?v=1">
+  <script type="module" src="./app.js?v=1"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <a class="brand" href="/" aria-label="Peco 首页"><span aria-hidden="true">✦</span> peco.</a>
+      <nav aria-label="页面导航"><a id="all-events" href="/draw/">活动列表</a><button id="manage" class="nav-button" type="button">管理员</button></nav>
+    </div>
+  </header>
+  <main class="frame" id="main">
+    <div class="layout">
+      <div class="primary">
+        <header class="heading" id="intro">
+          <h1>抽奖活动</h1>
+          <p>免费报名，按北京时间开奖。</p>
+        </header>
+        <section id="event-list" aria-label="活动列表" hidden>
+          <div id="events" class="events"></div>
+          <div class="actions paging" hidden id="paging"><button class="quiet" id="previous" type="button">上一页</button><span id="page-number"></span><button class="quiet" id="next" type="button">下一页</button></div>
+        </section>
+        <article id="event" hidden>
+          <header class="ticket">
+            <div class="ticket-upper">
+              <span class="ticket-state" id="event-state"></span>
+              <h1 id="event-title"></h1>
+              <p class="prize" id="event-prize"></p>
+            </div>
+            <dl class="ticket-stub"><div><dt>开奖时间（北京时间）</dt><dd id="event-deadline"></dd></div><div><dt>奖品数量</dt><dd id="event-quantity"></dd></div><div><dt>已报名</dt><dd id="event-count"></dd></div></dl>
+          </header>
+          <section class="panel event-body" aria-label="参与与结果">
+            <div id="result" hidden><h2>开奖结果</h2><p id="result-copy"></p><ol class="codes" id="winners"></ol></div>
+            <div id="receipt" class="receipt" hidden><span>你的参与号</span><strong id="entry-code"></strong><span id="receipt-outcome"></span><button type="button" id="copy-code" class="quiet">复制参与号</button></div>
+            <form id="join" hidden><h2>参加抽奖</h2><div id="join-fields" class="form-stack"></div><p class="hint" id="privacy"></p><button class="button" type="submit">确认报名</button></form>
+            <div class="actions share"><button class="quiet" id="copy-link" type="button">复制活动链接</button><button class="quiet" id="save-poster" type="button">保存活动图</button><button class="quiet" id="save-result" type="button" hidden>保存开奖图</button></div>
+            <div id="link-fallback" hidden><label for="share-link">活动链接</label><input id="share-link" readonly></div>
+          </section>
+        </article>
+        <p class="notice" id="page-notice" role="status">正在读取活动…</p>
+      </div>
+      <aside id="admin-panel" class="panel admin-panel" aria-labelledby="admin-title" hidden>
+        <div class="panel-heading"><h2 id="admin-title">活动管理</h2><button class="quiet" id="logout" type="button" hidden>退出</button></div>
+        <p id="admin-notice" class="hint" role="status"></p>
+        <form class="form-stack" id="login" hidden>
+          <label>管理员暗号<input type="password" name="admin" required maxlength="512" autocomplete="current-password"></label>
+          <button class="button" type="submit">进入管理</button>
+        </form>
+        <form class="form-stack" id="publish" hidden>
+          <label>活动名称<input name="title" required maxlength="50" placeholder="例如 冬日明信片抽奖"></label>
+          <label>奖品名称<input name="prize" required maxlength="60" placeholder="例如 林间小站明信片"></label>
+          <div class="form-row">
+            <label>数量<input name="quantity" type="number" min="1" max="50" value="1" required></label>
+            <label>开奖时间（北京时间）<input name="deadline" type="datetime-local" step="60" required></label>
+          </div>
+          <fieldset><legend>报名时收集的资料</legend>
+            <label class="check"><input type="checkbox" name="nickname" checked>昵称</label>
+            <label>联系方式<select name="contact"><option value="">不收集</option><option value="email">电子邮箱</option><option value="qq">QQ 号</option></select></label>
+            <label class="check"><input type="checkbox" name="note">留言（选填）</label>
+            <p class="hint">只收集活动需要的资料。公开结果和分享图只显示参与号。</p>
+          </fieldset>
+          <button class="button" type="submit">发布活动</button>
+        </form>
+        <div class="manage-entries" id="manage-entries" hidden>
+          <h3>报名资料</h3>
+          <div class="actions"><button class="quiet" id="load-entries" type="button">查看报名</button><button class="quiet" id="download-entries" type="button" hidden>下载名单</button><button class="quiet" id="clear-entries" type="button" hidden>清除资料</button></div>
+          <div class="entry-list" id="entries"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <footer class="frame footer"><a href="/">返回林间小站</a><span>peco.ink</span></footer>
+  <noscript><p class="frame">请启用 JavaScript 以查看和参加抽奖活动。</p></noscript>
+</body>
+</html>
