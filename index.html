@@ -14,8 +14,9 @@
   <meta property="og:image" content="https://peco.ink/og-image.png?v=20261105-painted">
   <link rel="icon" href="/assets/favicon.svg?v=20261105-painted" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/forest/home.css?v=20261107-home">
+  <link rel="stylesheet" href="/assets/forest/sections.css?v=1">
   <script defer src="/site.js?v=20261105-painted"></script>
-  <script type="module" src="/assets/forest/home.js?v=20261105-painted"></script>
+  <script type="module" src="/assets/forest/home.js?v=20261205-sections"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
@@ -26,17 +27,16 @@
       <div class="header-inner">
         <a class="wordmark" href="/" aria-label="Peco 林间小站首页"><span class="pixel-mark" aria-hidden="true"><i></i><i></i><i></i></span>peco<span class="wordmark-dot">.</span><span class="brand-note">林间小站</span></a>
         <nav class="site-nav" id="forest-nav" aria-label="主导航">
-          <a href="/" aria-current="page">首页</a><a href="/about/">公开信息</a><a href="/blog/">博客</a><a href="/2.html">朋友们</a><a href="/3.html">留言板</a><a href="/4.html">共创画板</a>
+          <a class="nav-social" href="/social/">社交</a><a href="/about/">公开信息</a><a href="/carriage/">私人车厢</a>
         </nav>
-        <div class="header-actions"><a class="private-link" href="/chat/"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="5" y="8" width="10" height="9" rx="1"></rect><path d="M7 8V5a3 3 0 0 1 6 0v3m-3 5v1"></path></svg><span>私人车厢</span></a><button class="menu-button" type="button" aria-controls="forest-nav" aria-expanded="false" aria-label="展开导航"><span></span><span></span></button></div>
+        <div class="header-actions"><a class="account-link" href="/account/">我的账号</a><button class="menu-button" type="button" aria-controls="forest-nav" aria-expanded="false" aria-label="展开导航"><span></span><span></span></button></div>
       </div>
     </header>
     <main id="main" class="hero-main">
       <div class="hero-copy">
-        <p class="eyebrow"><span></span> SOMEWHERE BETWEEN THE TREES</p>
         <h1>下一站，<br><em>慢慢生活。</em></h1>
-        <p class="hero-description">你好，我是 Peco。<br>喜欢竹子、苹果，还有偶尔的天马行空。<br>在这里，收集日常，也看看沿途的风景。</p>
-        <div class="hero-actions"><a class="primary-button" href="#destinations">随便逛逛 <span aria-hidden="true">↓</span></a><a class="quiet-link" href="/3.html">留一句话 <span aria-hidden="true">↗</span></a><a class="home-hero-link" href="/home/">我的新家 · 3D 装修 <span aria-hidden="true">↗</span></a></div>
+        <p class="hero-description">你好，我是 Peco。<br>来读读博客、留句话，或在画板上添一点颜色。</p>
+        <div class="hero-actions"><a class="primary-button" href="/social/">去社交</a></div>
       </div>
     </main>
     <div class="scene-caption" aria-hidden="true"><span class="caption-line"></span><span>山野很远，日子很长。<br><small>LET THE LITTLE THINGS TAKE THEIR TIME.</small></span></div>
@@ -58,37 +58,15 @@
   </section>
 
   <div class="below-scene">
-    <section class="destinations section-width" id="destinations" aria-labelledby="destinations-title">
-      <div class="section-topline"><span class="eyebrow">A FEW PLACES TO STOP</span><span class="section-coordinate">PECO · PERSONAL STATION</span></div>
-      <div class="section-intro"><h2 id="destinations-title">不赶路，<span>去逛逛。</span></h2><p>一些正在记录的日常，<br>一些等你一起完成的小事。</p></div>
-      <div class="station-map">
-        <a class="station-stop" href="/about/"><span class="stop-number">01</span><span class="stop-icon" aria-hidden="true">✦</span><div><h3>认识 Peco</h3><p>关于我、走过的路，和一些小小的肯定。</p></div><span class="stop-arrow" aria-hidden="true">↗</span></a>
-        <a class="station-stop" href="/blog/"><span class="stop-number">02</span><span class="stop-icon" aria-hidden="true">▤</span><div><h3>日常手记</h3><p>把转瞬即逝的想法，留在一页文字里。</p></div><span class="stop-arrow" aria-hidden="true">↗</span></a>
-        <a class="station-stop" href="/study/"><span class="stop-number">03</span><span class="stop-icon" aria-hidden="true">▱</span><div><h3>我的学习站</h3><p>电力系统分析，一点点学懂。</p></div><span class="stop-arrow" aria-hidden="true">↗</span></a>
-        <a class="station-stop" href="/4.html"><span class="stop-number">04</span><span class="stop-icon pixel-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div><h3>一起画点什么</h3><p>一张共享的小画布，等你添上一格颜色。</p></div><span class="stop-arrow" aria-hidden="true">↗</span></a>
-      </div>
-      <a class="home-preview" href="/home/" aria-labelledby="home-preview-title">
-        <div class="home-preview-image"><img src="/home/assets/overview.png" alt="新家的三维户型与家具布置预览" width="960" height="640" loading="lazy" decoding="async"></div>
-        <div class="home-preview-copy"><p class="eyebrow">A PLACE TO CALL HOME</p><h3 id="home-preview-title">我的新家 · 3D 装修</h3><p>把日子慢慢装进家里。<br>原木或简约，试试四套新风格。<br>转一转户型，换一件家具，找到喜欢的搭配。</p><span class="home-preview-action">走进新家 <span aria-hidden="true">↗</span></span></div>
+    <nav class="home-sections section-width" id="destinations" aria-label="小站分区">
+      <a class="home-section home-section-social" href="/social/">
+        <h2>社交</h2><p>博客、留言板、共创画板、抽奖和明信片。</p>
       </a>
-      <a class="station-stop" href="/draw/"><span class="stop-icon" aria-hidden="true">✧</span><div><h3>抽奖活动</h3><p>参加免费抽奖，查看开奖结果。</p></div></a>
-      <a class="station-stop" href="/account/"><span class="stop-icon" aria-hidden="true">◇</span><div><h3>我的账号</h3><p>注册或登录林间小站。</p></div></a>
-      <div class="side-tracks"><span>也可以在这里停一停</span><a href="/2.html">拜访朋友 <span aria-hidden="true">↗</span></a><a href="/3.html">留言与树洞 <span aria-hidden="true">↗</span></a><a href="/index_birth.html">生日特别页 <span aria-hidden="true">↗</span></a><a class="paper-button" href="/art/">卡面素材 <span aria-hidden="true">↗</span></a></div>
-    </section>
-
-    <section class="post-office section-width" aria-labelledby="post-office-title">
-      <div class="postcard-art" aria-hidden="true"><div class="pixel-sun"></div><div class="postcard-hill hill-back"></div><div class="postcard-hill hill-front"></div><div class="postcard-tree"></div><span class="postcard-stamp">P</span><span class="postcard-airmail"></span></div>
-      <div class="post-office-copy"><p class="eyebrow">A POSTCARD FROM THE JOURNEY</p><h2 id="post-office-title">把沿途的好心情，<br>寄给你。</h2><p>小龙邮局 · 制作一张属于你的明信片。</p></div>
-      <div class="post-office-actions"><a class="paper-button" href="/postcard-studio.html">制作明信片 <span aria-hidden="true">↗</span></a><a class="quiet-link" href="/postcard-3d-showcase-matte.html">预览官方明信片 <span aria-hidden="true">↗</span></a></div>
-    </section>
-
-    <section class="journal section-width" aria-labelledby="journal-title">
-      <div class="journal-heading"><div><p class="eyebrow">NOTES ALONG THE WAY</p><h2 id="journal-title">沿途，记一点。</h2></div><a class="quiet-link" href="/blog/">翻开全部手记 <span aria-hidden="true">↗</span></a></div>
-      <div id="journal-posts" class="journal-posts" aria-live="polite"><a class="journal-empty" href="/blog/"><span class="journal-date">LITTLE THOUGHTS</span><div><h3>记一点日常，留一点灵感。</h3><p>有空的时候，来翻翻我的小小博客。</p></div><span aria-hidden="true">↗</span></a></div>
-    </section>
-    <section class="closing-note section-width"><span class="tiny-tree" aria-hidden="true">♠</span><p>种一棵树，最好的时间是十年前。<br>其次，是<em>现在。</em></p><span>竹子和苹果也是。</span></section>
-    <div class="home-kindness section-width"><button class="like-btn" id="likeBtn" type="button" aria-label="给这个小站点个喜欢"><span aria-hidden="true">♡</span> 喜欢这个小角落 <span id="likeCount">—</span></button><a href="/index_birth.html">收好一份生日快乐 ↗</a></div>
-    <footer class="site-footer section-width"><a class="wordmark" href="/">peco<span class="wordmark-dot">.</span></a><p>山野、慢车，和一点日常。<br>© <span id="copyright-year">2026</span> Peco</p><div><a href="/about/">公开信息</a><a href="/3.html">留句话</a><a href="/chat/">私人聊天 ↗</a></div></footer>
+      <a class="home-section" href="/about/"><h2>公开信息</h2><p>关于 Peco、奖状与友链。</p></a>
+      <a class="home-section" href="/carriage/"><h2>私人车厢</h2><p>学习站、我的新家和私人聊天。</p></a>
+    </nav>
+    <div class="home-kindness section-width"><button class="like-btn" id="likeBtn" type="button" aria-label="给这个小站点个喜欢"><span aria-hidden="true">♡</span> 喜欢这个小角落 <span id="likeCount">—</span></button></div>
+    <footer class="site-footer section-width"><a class="wordmark" href="/">peco<span class="wordmark-dot">.</span></a><p>© <span id="copyright-year">2026</span> Peco</p><div><a href="/account/">我的账号</a></div></footer>
   </div>
 <div class="forest-toast" id="site-toast" role="status" hidden></div>
 </body>

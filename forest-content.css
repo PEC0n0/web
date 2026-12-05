@@ -65,6 +65,11 @@
 .profile-page .learning-line > span,
 .profile-page .poster-feature figcaption > span,
 .profile-page .profile-closing { color: #8b7e8e; }
+.profile-friends { scroll-margin-top: 24px; }
+.profile-friends .friends-empty { min-height: 250px; }
+.profile-friends .friends-empty h3, .profile-friends .calling-profile h3 { margin: 0 0 .55rem; font-size: 1.35rem; }
+.profile-friends .friends-empty p, .profile-friends .calling-card dl { font-size: .94rem; }
+.profile-friends .copy-button, .profile-friends .text-link { font-size: .875rem; min-height: 44px; }
 .profile-page .research-feature {
   background: #eee0e3;
   border-color: #d8cad6;
