@@ -1,0 +1,9 @@
+.account-frame { width: min(485px, calc(100% - 32px)); margin: 0 auto; min-height: 75vh; padding-block: clamp(2rem, 8vw, 5rem) 3rem; }
+.account-panel { border-top: 5px solid #906782; }
+.account-panel h1 { font-size: clamp(2rem, 7vw, 2.8rem); margin-bottom: 1.3rem; }
+.account-panel .form-stack { gap: 1rem; }
+.account-panel .button { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.account-panel a:not(.button) { color: #694762; text-underline-offset: .2em; }
+.account-panel .notice:not(:empty) { margin: .4rem 0 1rem; }
+.destination { margin-bottom: .75rem; }
+.recovery-code { font-family: ui-monospace, Consolas, monospace; font-size: clamp(.7rem, 3.1vw, 1rem) !important; }

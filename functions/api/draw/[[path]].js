@@ -1,12 +1,12 @@
 import { adminSecret } from '../../_lib/admin.js';
 import { assertSameOrigin, createAdminSession } from '../../_lib/blog-auth.js';
 import { fail, readJson } from '../../_lib/blog-db.js';
+import { currentAccount, digest } from '../../_lib/accounts.js';
 
 const fields = ['nickname', 'email', 'qq', 'note'];
 const idPattern = /^[a-f0-9]{16}$/;
 const keyPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const nowSql = "(unixepoch('now') * 1000)";
-const encoder = new TextEncoder();
 const initialized = new WeakMap();
 const secret = env => {
   const value = env.GIVEAWAY_ADMIN_TOKEN || env.ADMIN_TOKEN;
@@ -41,10 +41,16 @@ function cleanText(value, max, label, required = true) {
   return clean;
 }
 
+function signupSettings(row) {
+  const saved = JSON.parse(row.fields);
+  // Existing activities store a bare list and keep browser-based signup.
+  return Array.isArray(saved) ? { fields: saved, requiresAccount: false } : saved;
+}
+
 function summary(row) {
   return {
     id: row.id, title: row.title, prize: row.prize, quantity: row.quantity,
-    fields: JSON.parse(row.fields), deadline: row.deadline, drawnAt: row.drawn_at,
+    ...signupSettings(row), deadline: row.deadline, drawnAt: row.drawn_at,
     count: row.count, cleared: row.cleared_at !== null,
     winners: row.drawn_at === null ? [] : JSON.parse(row.winning_codes),
   };
@@ -69,21 +75,28 @@ async function drawIfDue(db, row) {
   return readEvent(db, row.id);
 }
 
-async function digest(value) {
-  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(value)));
-  return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
-}
+const accountKey = (eventId, accountId) => digest(`draw:account:${eventId}:${accountId}`);
+const receipt = (db, eventId, key) => db.prepare('SELECT code FROM draw_entries WHERE event_id=? AND browser_key=?').bind(eventId, key).first();
 
 async function enter(db, row, request, env) {
   const input = await readJson(request, 4096);
-  if (typeof input?.key !== 'string' || !keyPattern.test(input.key)) throw fail(400, '请刷新活动页后再报名');
-  const browser = await digest(`draw:${row.id}:${input.key}`);
-  const existing = () => db.prepare('SELECT code FROM draw_entries WHERE event_id=? AND browser_key=?').bind(row.id, browser).first();
+  if (!input || typeof input !== 'object') throw fail(400, '报名信息格式不正确');
+  const settings = signupSettings(row);
+  let identity;
+  if (settings.requiresAccount) {
+    const account = await currentAccount(request, db);
+    if (!account) throw fail(401, '请先登录网站账号再报名');
+    identity = await accountKey(row.id, account.id);
+  } else {
+    if (typeof input.key !== 'string' || !keyPattern.test(input.key)) throw fail(400, '请刷新活动页后再报名');
+    identity = await digest(`draw:${row.id}:${input.key}`);
+  }
+  const existing = () => receipt(db, row.id, identity);
   const previous = await existing();
   if (previous) return json(previous);
   if (row.drawn_at !== null || row.deadline <= Date.now()) throw fail(409, '报名已经截止');
   const answers = {};
-  for (const field of JSON.parse(row.fields)) {
+  for (const field of settings.fields) {
     const label = { nickname: '昵称', email: '电子邮箱', qq: 'QQ 号', note: '留言' }[field];
     answers[field] = cleanText(input.answers?.[field], field === 'note' ? 120 : field === 'email' ? 120 : 30, label, field !== 'note');
   }
@@ -100,7 +113,7 @@ async function enter(db, row, request, env) {
     SELECT id,?,?,?,?,?,${nowSql} FROM draw_events WHERE id=? AND drawn_at IS NULL AND deadline > ${nowSql}
     AND (SELECT count(*) FROM draw_entries WHERE event_id=?) < 2000
     AND (SELECT count(*) FROM draw_entries WHERE event_id=? AND network_hash=? AND created_at > ${nowSql} - 3600000) < 10
-    ON CONFLICT DO NOTHING`).bind(browser, code, contactHash, networkHash, JSON.stringify(answers), row.id, row.id, row.id, networkHash).run();
+    ON CONFLICT DO NOTHING`).bind(identity, code, contactHash, networkHash, JSON.stringify(answers), row.id, row.id, row.id, networkHash).run();
   if (result.meta.changes) return json({ code }, 201);
   const saved = await existing();
   if (saved) return json(saved);
@@ -159,8 +172,9 @@ export async function onRequest({ request, env }) {
       }
       if (typeof input.id !== 'string' || !idPattern.test(input.id)) throw fail(400, '请刷新页面后重新发布');
       const eventId = input.id;
-      const selected = JSON.stringify(input.fields);
-      const previous = await db.prepare('SELECT * FROM draw_events WHERE id=?').bind(eventId).first();
+      if (input.requiresAccount !== undefined && typeof input.requiresAccount !== 'boolean') throw fail(400, '报名方式不正确');
+      const selected = JSON.stringify(input.requiresAccount ? { fields: input.fields, requiresAccount: true } : input.fields);
+      const previous = await db.prepare('SELECT id FROM draw_events WHERE id=?').bind(eventId).first();
       if (!previous && deadline <= now) throw fail(400, '请选择未来一年内的开奖时间');
       const result = await db.prepare(`INSERT INTO draw_events (id,title,prize,quantity,fields,deadline,created_at)
         VALUES (?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING`).bind(eventId, title, prize, quantity, selected, deadline, now).run();
@@ -172,7 +186,15 @@ export async function onRequest({ request, env }) {
     }
     if (!id) throw fail(405, '不支持此操作');
     const row = await readEvent(db, id);
-    if (!action && method === 'GET') return json({ event: summary(await drawIfDue(db, row)), serverTime: Date.now() });
+    if (!action && method === 'GET') {
+      const data = { event: summary(await drawIfDue(db, row)), serverTime: Date.now() };
+      if (data.event.requiresAccount) {
+        const account = await currentAccount(request, db);
+        data.signedIn = Boolean(account);
+        data.code = account ? (await receipt(db, id, await accountKey(id, account.id)))?.code ?? null : null;
+      }
+      return json(data);
+    }
     if (action === 'join' && method === 'POST') return await enter(db, row, request, env);
     if (action === 'entries' && method === 'GET') {
       const { results } = await db.prepare('SELECT code,answers,created_at AS joinedAt FROM draw_entries WHERE event_id=? ORDER BY created_at, code').bind(id).all();

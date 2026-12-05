@@ -26,7 +26,7 @@ button:disabled { opacity: .55; cursor: wait; }
 .brand span { color: #f4d3a0; font-size: 1.1rem; vertical-align: .17rem; }
 nav { gap: 1.25rem; font-size: .9375rem; }
 nav a { text-decoration: none; }
-.nav-button { min-height: 42px; border: 1px solid #f6d8df45; background: transparent; border-radius: .5rem; padding: .4rem .8rem; color: inherit; }
+.nav-button { min-height: 42px; border: 1px solid #f6d8df45; background: transparent; border-radius: .5rem; padding: .4rem .8rem; color: inherit; display: inline-flex; align-items: center; }
 .nav-button:hover, nav a:hover { color: #ffcfaa; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block: clamp(1.5rem, 6vw, 4rem) 3rem; min-height: 72vh; }
 .layout:has(.admin-panel:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(320px, .72fr); }
@@ -88,6 +88,7 @@ fieldset { border: 1px solid var(--line); border-radius: .55rem; margin: 0; min-
 .check { display: flex; align-items: center; gap: .5rem; min-height: 30px; }
 input[type=checkbox] { width: 1rem; height: 1rem; accent-color: var(--accent); }
 #join .hint { margin: .8rem 0; }
+#join-login-link { justify-self: start; text-decoration: none; display: inline-flex; align-items: center; }
 #link-fallback { margin-top: .8rem; }
 .admin-panel { align-self: start; }
 .panel-heading { justify-content: space-between; margin-bottom: .65rem; }
@@ -105,5 +106,5 @@ input[type=checkbox] { width: 1rem; height: 1rem; accent-color: var(--accent); }
   .ticket-stub { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
   .ticket-stub > div:first-child { grid-column: 1 / -1; }
   .event-card { align-items: flex-start; }
-  nav { gap: .7rem; }
+  nav { gap: .65rem; font-size: .875rem; white-space: nowrap; }
 }

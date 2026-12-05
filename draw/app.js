@@ -12,7 +12,7 @@ const notice = (message, admin = false) => { byId(admin ? 'admin-notice' : 'page
 const eventUrl = id => `/draw/?event=${encodeURIComponent(id)}`;
 const shareUrl = () => new URL(eventUrl(event.id), location.origin).href;
 let event, entries = [], clockOffset = 0, refreshTimer, admin = false, configured = false;
-let browserKey, entryCode, publishRequest;
+let browserKey, entryCode, publishRequest, signedIn = false;
 const storage = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
   set(key, value) { try { localStorage.setItem(key, value); } catch { /* Private mode still permits one submission. */ } },
@@ -25,6 +25,11 @@ if (params.has('admin')) {
   const url = new URL(location.href);
   url.search = params.toString();
   history.replaceState(null, '', url);
+}
+if (eventId && /^[a-f0-9]{16}$/.test(eventId)) {
+  const accountPage = '/account/?event=' + eventId;
+  byId('account-link').href = accountPage;
+  byId('join-login-link').href = accountPage;
 }
 
 async function api(path, method = 'GET', data) {
@@ -105,7 +110,10 @@ function renderEvent() {
   byId('receipt').hidden = !entryCode;
   byId('entry-code').textContent = entryCode || '';
   byId('receipt-outcome').textContent = entryCode && drawn ? (event.winners.includes(entryCode) ? '你中奖了' : '本次未中奖') : '';
-  byId('join').hidden = !accepting || Boolean(entryCode);
+  const signInNeeded = event.requiresAccount && !signedIn;
+  byId('join').hidden = !accepting || Boolean(entryCode) || signInNeeded;
+  byId('join-login').hidden = !signInNeeded;
+  byId('join-login-text').textContent = accepting ? '本活动每个账号可报名一次。' : '登录后可查看你在本活动的参与号。';
   byId('clear-entries').hidden = !drawn || event.cleared;
   byId('intro').hidden = true;
   byId('event').hidden = false;
@@ -118,6 +126,10 @@ async function showEvent() {
   const data = await api(`events/${encodeURIComponent(eventId)}`);
   clockOffset = data.serverTime - Date.now();
   event = data.event;
+  if (event.requiresAccount) {
+    signedIn = data.signedIn;
+    entryCode = data.code;
+  }
   if (first) buildJoinForm();
   renderEvent();
   if (first) notice('');
@@ -211,6 +223,7 @@ action('publish', async data => {
     title: data.get('title'), prize: data.get('prize'), quantity: Number(data.get('quantity')),
     deadline: Date.parse(data.get('deadline') + ':00+08:00'),
     fields: [data.has('nickname') && 'nickname', data.get('contact'), data.has('note') && 'note'].filter(Boolean),
+    requiresAccount: data.has('requiresAccount'),
   };
   const draft = JSON.stringify(input);
   if (publishRequest?.draft !== draft) publishRequest = { draft, id: crypto.randomUUID().replaceAll('-', '').slice(0, 16) };
@@ -221,7 +234,7 @@ action('publish', async data => {
 action('join', async data => {
   const result = await api(`events/${eventId}/join`, 'POST', { key: browserKey, answers: Object.fromEntries(data) });
   entryCode = result.code;
-  storage.set('draw-code-' + eventId, entryCode);
+  if (!event.requiresAccount) storage.set('draw-code-' + eventId, entryCode);
   byId('join').reset();
   renderEvent();
   notice('报名成功。请保存你的参与号。');

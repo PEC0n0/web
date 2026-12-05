@@ -8,15 +8,15 @@
   <meta name="description" content="查看并参加 Peco 林间小站分享的免费抽奖。">
   <title>抽奖活动 · Peco</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=1">
-  <script type="module" src="./app.js?v=1"></script>
+  <link rel="stylesheet" href="./style.css?v=2">
+  <script type="module" src="./app.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到正文</a>
   <header class="masthead">
     <div class="frame masthead-inner">
       <a class="brand" href="/" aria-label="Peco 首页"><span aria-hidden="true">✦</span> peco.</a>
-      <nav aria-label="页面导航"><a id="all-events" href="/draw/">活动列表</a><button id="manage" class="nav-button" type="button">管理员</button></nav>
+      <nav aria-label="页面导航"><a id="all-events" href="/draw/">活动列表</a><a href="/account/" id="account-link">我的账号</a><button id="manage" class="nav-button" type="button">管理员</button></nav>
     </div>
   </header>
   <main class="frame" id="main">
@@ -43,6 +43,7 @@
             <div id="result" hidden><h2>开奖结果</h2><p id="result-copy"></p><ol class="codes" id="winners"></ol></div>
             <div id="receipt" class="receipt" hidden><span>你的参与号</span><strong id="entry-code"></strong><span id="receipt-outcome"></span><button type="button" id="copy-code" class="quiet">复制参与号</button></div>
             <form id="join" hidden><h2>参加抽奖</h2><div id="join-fields" class="form-stack"></div><p class="hint" id="privacy"></p><button class="button" type="submit">确认报名</button></form>
+            <div id="join-login" class="form-stack" hidden><p id="join-login-text"></p><a id="join-login-link" class="button" href="/account/">登录或注册</a></div>
             <div class="actions share"><button class="quiet" id="copy-link" type="button">复制活动链接</button><button class="quiet" id="save-poster" type="button">保存活动图</button><button class="quiet" id="save-result" type="button" hidden>保存开奖图</button></div>
             <div id="link-fallback" hidden><label for="share-link">活动链接</label><input id="share-link" readonly></div>
           </section>
@@ -63,6 +64,7 @@
             <label>数量<input name="quantity" type="number" min="1" max="50" value="1" required></label>
             <label>开奖时间（北京时间）<input name="deadline" type="datetime-local" step="60" required></label>
           </div>
+          <label class="check"><input type="checkbox" name="requiresAccount" checked>登录网站账号后报名</label>
           <fieldset><legend>报名时收集的资料</legend>
             <label class="check"><input type="checkbox" name="nickname" checked>昵称</label>
             <label>联系方式<select name="contact"><option value="">不收集</option><option value="email">电子邮箱</option><option value="qq">QQ 号</option></select></label>
