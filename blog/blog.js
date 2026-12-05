@@ -3,6 +3,7 @@ import { createEditor } from './editor.js';
 
 let owner = false, currentPost = null, listStatus = 'published', offset = 0, loading = false, widgetId = null, verification = '', parentId = null;
 let verificationPromise;
+let viaAccount = false;
 const params = new URLSearchParams(location.search);
 const postId = params.get('post');
 let openRequested = params.get('write') === '1';
@@ -62,6 +63,7 @@ function setListStatus(status) {
 $('published-tab').addEventListener('click', () => setListStatus('published')); $('draft-tab').addEventListener('click', () => setListStatus('draft'));
 $('load-more').addEventListener('click', () => loadList()); $('new-post').addEventListener('click', () => editor.open());
 $('admin-logout').addEventListener('click', async () => {
+  if (viaAccount) { location.href = '/account/'; return; }
   try { await api('/session', { method: 'DELETE' }); location.href = '/blog/'; } catch (failure) { toast(failure.message); }
 });
 function storageGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
@@ -191,12 +193,16 @@ function reducedMotion() { return matchMedia('(prefers-reduced-motion: reduce)')
 async function initialize() {
   const supplied = params.get('admin');
   if (supplied != null) {
-    try { await api('/session', { method: 'POST', body: { admin: supplied } }); }
-    catch (failure) { toast(failure.message); }
-    finally { const safe = new URL(location.href); safe.searchParams.delete('admin'); history.replaceState(null, '', safe); }
+    const safe = new URL(location.href); safe.searchParams.delete('admin'); history.replaceState(null, '', safe);
   }
-  try { const session = await api('/session'); owner = session.admin === true; }
-  catch { owner = false; }
+  try {
+    let session = await api('/session');
+    if (!session.admin && supplied) session = await api('/session', { method: 'POST', body: { admin: supplied } });
+    owner = session.admin === true;
+    viaAccount = session.viaAccount === true;
+    if (viaAccount) $('admin-logout').textContent = '我的账号';
+  }
+  catch (failure) { if (supplied) toast(failure.message); }
   $('owner-toolbar').hidden = !owner; $('draft-tab').hidden = !owner;
   if (postId) await renderArticle(postId);
   else { await loadList(true); if (openRequested && owner) { openRequested = false; editor.open(); } }

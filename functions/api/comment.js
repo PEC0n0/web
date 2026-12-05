@@ -1,4 +1,5 @@
-import { adminSecret } from "../_lib/admin.js";
+import { assertSameOrigin, isAdmin as blogAdmin } from "../_lib/blog-auth.js";
+import { managerAccess, privateAdminSecret } from "../_lib/site-owner.js";
 
 export async function onRequest(context) {
   const { env, request } = context;
@@ -10,15 +11,20 @@ export async function onRequest(context) {
   const comment_id = url.searchParams.get("id");
 
   // 2. 配置区
-  const MY_SECRET_TOKEN = adminSecret(env); // 你的管理暗号
   const ADMIN_NAMES = ["peco", "小熊猫peco"]; // 受保护的站长昵称列表
+  async function isModerator() {
+    assertSameOrigin(request);
+    if (context.verifiedModerator === true) return true;
+    const legacy = privateAdminSecret(env.ADMIN_TOKEN);
+    const access = await managerAccess(request, env, async () =>
+      Boolean(legacy && admin_token === legacy) || await blogAdmin(request, env));
+    return access.admin;
+  }
 
   // --- 处理 DELETE 请求 ---
   if (request.method === "DELETE") {
-    if (admin_token !== MY_SECRET_TOKEN) {
-      return new Response("未授权：暗号错误", { status: 401 });
-    }
     try {
+      if (!await isModerator()) return new Response("请先登录站长账号", { status: 401 });
       await env.DB.prepare(`DELETE FROM comments WHERE id = ?`)
         .bind(comment_id)
         .run();
@@ -26,7 +32,7 @@ export async function onRequest(context) {
         headers: { "Content-Type": "application/json" },
       });
     } catch (e) {
-      return new Response(e.message, { status: 500 });
+      return new Response(e.status === 403 ? e.message : "暂时无法删除留言", { status: e.status || 500 });
     }
   }
 
@@ -68,7 +74,7 @@ export async function onRequest(context) {
 
       // A. 站名保护校验
       if (ADMIN_NAMES.includes(nickname)) {
-        if (admin_token !== MY_SECRET_TOKEN) {
+        if (!await isModerator()) {
           return new Response("禁止冒充小熊猫！", { status: 403 });
         }
       }

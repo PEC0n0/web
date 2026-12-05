@@ -16,6 +16,33 @@ const EMOJI_MAP = {
 
 const urlParams = new URLSearchParams(window.location.search);
 const adminToken = urlParams.get("admin");
+let moderator = false;
+const moderatorSession = initializeModerator();
+
+async function initializeModerator() {
+  try {
+    let session = await fetch('/api/blog/session', { cache: 'no-store' }).then(response => response.json());
+    if (!session.admin && adminToken) {
+      const response = await fetch('/api/blog/session', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ admin: adminToken }),
+      });
+      if (response.ok) session = await response.json();
+    }
+    moderator = session.admin === true;
+    if (moderator) {
+      const input = document.getElementById('nicknameInput');
+      input.value = 'peco';
+      input.readOnly = true;
+    }
+  } catch { /* The public message form is still available. */ }
+  finally {
+    if (adminToken !== null) {
+      const safe = new URL(location.href);
+      safe.searchParams.delete('admin');
+      history.replaceState(null, '', safe);
+    }
+  }
+}
 
 async function getDeviceInfo() {
   let info = { model: "未知设备", os: "未知系统" };
@@ -89,6 +116,7 @@ function parseContent(rawStr) {
 }
 
 async function loadComments() {
+  await moderatorSession;
   try {
     const res = await fetch(`/api/comment?page_id=${activePage}`);
     const data = await res.json();
@@ -157,7 +185,7 @@ function renderSingleItem(item, container, isReply = false) {
   const div = document.createElement("div");
   div.className = isReply ? "comment-item reply-item" : "comment-item";
   const isAdmin = ADMIN_NAMES.includes(item.nickname);
-  const deleteLink = adminToken
+  const deleteLink = moderator
     ? `<span class="delete-btn" onclick="deleteComment(${item.id})">删除</span>`
     : "";
 
@@ -187,6 +215,7 @@ function renderTree(items, container) {
 }
 
 async function submitComment() {
+  await moderatorSession;
   const btn = document.getElementById("submitBtn");
   const nickname =
     activePage === "treehole"
@@ -211,9 +240,7 @@ async function submitComment() {
   try {
     const deviceInfo = await getDeviceInfo();
     const res = await fetch(
-      `/api/comment?page_id=${activePage}${
-        adminToken ? "&admin_token=" + adminToken : ""
-      }`,
+      `/api/comment?page_id=${activePage}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -285,9 +312,13 @@ async function deleteComment(id) {
       })
     ).isConfirmed
   ) {
-    await fetch(`/api/comment?id=${id}&admin_token=${adminToken}`, {
+    const response = await fetch(`/api/comment?id=${encodeURIComponent(id)}`, {
       method: "DELETE",
     });
+    if (!response.ok) {
+      await Swal.fire({ title: '删除失败', text: await response.text() });
+      return;
+    }
     loadComments();
   }
 }

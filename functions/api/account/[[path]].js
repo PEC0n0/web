@@ -1,5 +1,6 @@
 import { assertSameOrigin } from '../../_lib/blog-auth.js';
 import { fail, readJson } from '../../_lib/blog-db.js';
+import { bindOwner, getOwnerAccess, ownerProof } from '../../_lib/site-owner.js';
 import {
   ensureAccounts, currentAccount, prepareSession, sessionCookie, closeSession, epoch,
   randomHex, digest, usernameFrom, validPassword, passwordHash, equalHash, rateLimit,
@@ -35,14 +36,22 @@ export async function onRequest({ request, env }) {
   const db = env.DB;
   try {
     if (request.method === 'GET' && path === 'session') {
-      return json({ account: await currentAccount(request, db), captcha: captchaSiteKey(env) });
+      const access = await getOwnerAccess(request, env);
+      return json({ ...access, ownerKeyReady: access.canBindOwner && Boolean(ownerProof(env)), captcha: captchaSiteKey(env) });
     }
-    if (request.method !== 'POST' || !['login', 'register', 'recover', 'logout'].includes(path)) throw fail(404, '页面不存在');
+    if (request.method !== 'POST' || !['login', 'register', 'recover', 'logout', 'owner'].includes(path)) throw fail(404, '页面不存在');
     assertSameOrigin(request);
     await ensureAccounts(db);
     if (path === 'logout') {
       await closeSession(request, db);
       return json({ account: null }, 200, { 'set-cookie': sessionCookie(request, '', 0) });
+    }
+    if (path === 'owner') {
+      const account = await currentAccount(request, db);
+      if (!account) throw fail(401, '请先登录你自己的站长账号');
+      const input = await readJson(request, 4096);
+      await bindOwner(request, env, account, input?.key);
+      return json({ account, owner: true, canBindOwner: false, ownerKeyReady: false });
     }
     const input = await readJson(request, 4096);
     const username = usernameFrom(input?.username);

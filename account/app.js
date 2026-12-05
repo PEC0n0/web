@@ -1,10 +1,17 @@
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
+if (params.has('admin')) {
+  params.delete('admin');
+  const safe = new URL(location.href);
+  safe.search = params.toString();
+  history.replaceState(null, '', safe);
+}
 const eventId = params.get('event');
 const destination = /^[a-f0-9]{16}$/.test(eventId || '') ? `/draw/?event=${eventId}` : null;
 const titles = { login: '登录', register: '注册账号', recover: '找回账号', recovery: '保存恢复码', 'signed-in': '我的账号' };
 let profile = null;
 let captchaKey, widget, captchaLoad;
+let ownerAccess = {};
 const message = text => { $('status').textContent = text; };
 
 if (destination) {
@@ -16,15 +23,44 @@ if (destination) {
 function show(mode) {
   for (const name of Object.keys(titles)) $(name).hidden = name !== mode;
   $('account-heading').textContent = titles[mode];
-  if (mode === 'signed-in') $('current-name').textContent = profile.username;
+  if (mode === 'signed-in') {
+    $('current-name').textContent = profile.username;
+    renderOwnerAccess();
+  }
   if (mode === 'register' && captchaKey) renderCaptcha().catch(error => message(error.message));
 }
 
-function continueToSite() {
+async function continueToSite() {
   $('recovery-code').value = '';
   if (destination) location.assign(destination);
-  else show('signed-in');
+  else {
+    ownerAccess = await api('session').catch(() => ({}));
+    show('signed-in');
+  }
 }
+
+function renderOwnerAccess() {
+  $('owner-links').hidden = !ownerAccess.owner;
+  $('owner-setup').hidden = !ownerAccess.canBindOwner;
+  $('owner-form').hidden = !ownerAccess.ownerKeyReady;
+  $('owner-help').textContent = ownerAccess.ownerKeyReady
+    ? '请确认这是你长期使用的账号。绑定一次后，登录本账号即可管理博客、抽奖和留言。'
+    : '站点还未启用私密管理暗号。请先在 Cloudflare Pages 的 Production 中配置，再回来绑定。';
+}
+
+$('owner-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector('button');
+  button.disabled = true;
+  try {
+    ownerAccess = await api('owner', { key: form.elements.key.value });
+    form.reset();
+    renderOwnerAccess();
+    message('站长账号已绑定。');
+  } catch (error) { message(error.message); }
+  finally { button.disabled = false; }
+});
 
 for (const link of document.querySelectorAll('[data-mode]')) {
   const url = new URL(location.href);
@@ -86,7 +122,7 @@ for (const endpoint of ['login', 'register', 'recover']) {
       if (data.recovery) {
         $('recovery-code').value = data.recovery.match(/.{1,8}/g).join('-');
         show('recovery');
-      } else continueToSite();
+      } else await continueToSite();
     } catch (error) {
       message(error.message);
       if (endpoint === 'register' && widget !== undefined) window.turnstile.reset(widget);
@@ -102,7 +138,7 @@ $('copy').addEventListener('click', async () => {
 $('continue').addEventListener('click', () => { message(''); continueToSite(); });
 $('logout').addEventListener('click', async () => {
   $('logout').disabled = true;
-  try { await api('logout', {}); profile = null; show('login'); message('已退出。'); }
+  try { await api('logout', {}); profile = null; ownerAccess = {}; $('owner-setup').open = false; show('login'); message('已退出。'); }
   catch (error) { message(error.message); }
   finally { $('logout').disabled = false; }
 });
@@ -110,6 +146,7 @@ $('logout').addEventListener('click', async () => {
 try {
   const data = await api('session');
   profile = data.account;
+  ownerAccess = data;
   captchaKey = data.captcha;
   message('');
   const requested = params.get('mode');

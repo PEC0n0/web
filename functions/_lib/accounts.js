@@ -18,6 +18,9 @@ const definitions = [
     key TEXT PRIMARY KEY, hits INTEGER NOT NULL, expires INTEGER NOT NULL
   )`,
   'CREATE INDEX IF NOT EXISTS site_account_limits_expires ON site_account_limits(expires)',
+  `CREATE TABLE IF NOT EXISTS site_owner (
+    slot INTEGER PRIMARY KEY CHECK(slot=1), user_id TEXT NOT NULL REFERENCES site_accounts(id)
+  )`,
 ];
 
 export const epoch = () => Math.floor(Date.now() / 1000);

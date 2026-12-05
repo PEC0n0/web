@@ -1,5 +1,5 @@
-import { adminSecret } from '../../_lib/admin.js';
 import { isAdmin, login, logout, assertSameOrigin } from '../../_lib/blog-auth.js';
+import { managerAccess, ownerBound } from '../../_lib/site-owner.js';
 import { ensureSchema, readJson, readBytes, normalizePost, imageMime, publicPost, fail, ID, IMAGE_LIMIT, SUMMARY } from '../../_lib/blog-db.js';
 import { onRequest as guestbook } from '../comment.js';
 import { onRequest as likes } from '../like.js';
@@ -34,8 +34,9 @@ export async function onRequest(context) {
     if (!['GET', 'POST', 'PUT', 'DELETE'].includes(method)) throw fail(405, '不支持此操作');
     if (method !== 'GET') assertSameOrigin(request);
     if (path === 'session') {
-      if (method === 'GET') return json({ admin: await isAdmin(request, env) });
+      if (method === 'GET') return json(await managerAccess(request, env, isAdmin));
       if (method === 'POST') {
+        if (await ownerBound(env.DB)) throw fail(403, '请使用已绑定的站长账号登录');
         const body = await readJson(request, 2048);
         return json({ admin: true }, 200, { 'set-cookie': await login(request, env, body.admin) });
       }
@@ -43,7 +44,7 @@ export async function onRequest(context) {
       throw fail(405, '不支持此操作');
     }
 
-    const owner = await isAdmin(request, env);
+    const { admin: owner } = await managerAccess(request, env, isAdmin);
     const db = env.DB;
     await ensureSchema(db);
     if (path === 'posts' && method === 'GET') {
@@ -149,13 +150,15 @@ export async function onRequest(context) {
           if (!parent) throw fail(400, '回复的留言已不存在');
         }
         if (owner) body.nickname = 'peco';
-        return json(await legacyResult(await guestbook({ ...context, request: legacyRequest(request, '/api/comment', { page_id: pageId, ...(owner ? { admin_token: adminSecret(env) } : {}) }, body) })), 201);
+        return json(await legacyResult(await guestbook({ ...context, verifiedModerator: owner,
+          request: legacyRequest(request, '/api/comment', { page_id: pageId }, body) })), 201);
       }
       if (action === 'comments' && commentId && method === 'DELETE') {
         requireAdmin(owner);
         const comment = await db.prepare('SELECT id FROM comments WHERE id=? AND page_id=?').bind(Number(commentId), pageId).first();
         if (!comment) throw fail(404, '这条留言已不存在');
-        return json(await legacyResult(await guestbook({ ...context, request: legacyRequest(request, '/api/comment', { id: commentId, admin_token: adminSecret(env) }) })));
+        return json(await legacyResult(await guestbook({ ...context, verifiedModerator: owner,
+          request: legacyRequest(request, '/api/comment', { id: commentId }) })));
       }
     }
     throw fail(404, '没有找到这页内容');

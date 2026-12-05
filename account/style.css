@@ -7,3 +7,6 @@
 .account-panel .notice:not(:empty) { margin: .4rem 0 1rem; }
 .destination { margin-bottom: .75rem; }
 .recovery-code { font-family: ui-monospace, Consolas, monospace; font-size: clamp(.7rem, 3.1vw, 1rem) !important; }
+#owner-setup, #owner-links { border-top: 1px solid var(--line); padding-top: .85rem; }
+#owner-setup summary { cursor: pointer; }
+#owner-help { margin-block: .6rem; }

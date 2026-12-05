@@ -1,17 +1,14 @@
-import { adminSecret } from '../../_lib/admin.js';
 import { assertSameOrigin, createAdminSession } from '../../_lib/blog-auth.js';
 import { fail, readJson } from '../../_lib/blog-db.js';
 import { currentAccount, digest } from '../../_lib/accounts.js';
+import { managerAccess, ownerBound, privateAdminSecret } from '../../_lib/site-owner.js';
 
 const fields = ['nickname', 'email', 'qq', 'note'];
 const idPattern = /^[a-f0-9]{16}$/;
 const keyPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const nowSql = "(unixepoch('now') * 1000)";
 const initialized = new WeakMap();
-const secret = env => {
-  const value = env.GIVEAWAY_ADMIN_TOKEN || env.ADMIN_TOKEN;
-  return typeof value === 'string' && value.trim().length >= 16 && value !== adminSecret({}) ? value : null;
-};
+const secret = env => privateAdminSecret(env.GIVEAWAY_ADMIN_TOKEN) || privateAdminSecret(env.ADMIN_TOKEN);
 const session = createAdminSession({
   cookieName: 'peco_draw_admin', scope: 'giveaway-admin', keyPrefix: 'peco/draw/v1/', path: '/api/draw', secret,
 });
@@ -134,8 +131,12 @@ export async function onRequest({ request, env }) {
     if (!['GET', 'POST', 'DELETE'].includes(method)) throw fail(405, '不支持此操作');
     if (method !== 'GET') assertSameOrigin(request);
     if (path === 'session') {
-      if (method === 'GET') return json({ admin: await session.isAdmin(request, env), configured: Boolean(secret(env)) });
+      if (method === 'GET') {
+        const access = await managerAccess(request, env, session.isAdmin);
+        return json({ ...access, configured: Boolean(secret(env)) && !access.viaAccount && !await ownerBound(env.DB) });
+      }
       if (method === 'POST') {
+        if (await ownerBound(env.DB)) throw fail(403, '请使用已绑定的站长账号登录');
         const body = await readJson(request, 4096);
         return json({ admin: true, configured: true }, 200, { 'set-cookie': await session.login(request, env, body?.admin) });
       }
@@ -144,7 +145,7 @@ export async function onRequest({ request, env }) {
     const [route, id, action, extra] = path.split('/');
     if (route !== 'events' || extra !== undefined || (id && !idPattern.test(id))) throw fail(404, '页面不存在');
     if ((!id && method === 'POST') || action === 'entries') {
-      if (!await session.isAdmin(request, env)) throw fail(403, '请先进入管理员模式');
+      if (!(await managerAccess(request, env, session.isAdmin)).admin) throw fail(403, '请先进入管理员模式');
     }
     const db = env.DB;
     if (!db?.prepare || !db?.batch) throw fail(503, '暂时无法连接活动数据库');

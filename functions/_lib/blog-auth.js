@@ -1,4 +1,4 @@
-import { adminSecret } from './admin.js';
+import { privateAdminSecret } from './site-owner.js';
 
 const LIFETIME = 12 * 60 * 60;
 const encoder = new TextEncoder();
@@ -60,5 +60,5 @@ async function login(request, env, supplied) {
 }
 
 export const { isAdmin, login, logout } = createAdminSession({
-  cookieName: 'peco_blog_admin', scope: 'blog-admin', keyPrefix: 'peco/blog/v1/', secret: adminSecret,
+  cookieName: 'peco_blog_admin', scope: 'blog-admin', keyPrefix: 'peco/blog/v1/', secret: env => privateAdminSecret(env.ADMIN_TOKEN),
 });

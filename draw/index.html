@@ -9,7 +9,7 @@
   <title>抽奖活动 · Peco</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css?v=2">
-  <script type="module" src="./app.js?v=2"></script>
+  <script type="module" src="./app.js?v=3"></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到正文</a>
@@ -51,7 +51,7 @@
         <p class="notice" id="page-notice" role="status">正在读取活动…</p>
       </div>
       <aside id="admin-panel" class="panel admin-panel" aria-labelledby="admin-title" hidden>
-        <div class="panel-heading"><h2 id="admin-title">活动管理</h2><button class="quiet" id="logout" type="button" hidden>退出</button></div>
+        <div class="panel-heading"><h2 id="admin-title">活动管理</h2><a id="owner-account" href="/account/" hidden>我的账号</a><button class="quiet" id="logout" type="button" hidden>退出</button></div>
         <p id="admin-notice" class="hint" role="status"></p>
         <form class="form-stack" id="login" hidden>
           <label>管理员暗号<input type="password" name="admin" required maxlength="512" autocomplete="current-password"></label>

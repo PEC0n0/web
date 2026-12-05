@@ -12,6 +12,7 @@ const notice = (message, admin = false) => { byId(admin ? 'admin-notice' : 'page
 const eventUrl = id => `/draw/?event=${encodeURIComponent(id)}`;
 const shareUrl = () => new URL(eventUrl(event.id), location.origin).href;
 let event, entries = [], clockOffset = 0, refreshTimer, admin = false, configured = false;
+let viaAccount = false;
 let browserKey, entryCode, publishRequest, signedIn = false;
 const storage = {
   get(key) { try { return localStorage.getItem(key); } catch { return null; } },
@@ -148,19 +149,20 @@ function scheduleRefresh() {
 function updateAdminPanel() {
   byId('login').hidden = admin || !configured;
   byId('publish').hidden = !admin || Boolean(eventId);
-  byId('logout').hidden = !admin;
+  byId('logout').hidden = !admin || viaAccount;
+  byId('owner-account').hidden = admin && !viaAccount;
   byId('manage-entries').hidden = !admin || !event;
 }
 
 function setSession(data) {
-  ({ admin, configured } = data);
+  ({ admin, configured, viaAccount = false } = data);
   updateAdminPanel();
 }
 
 function openAdmin() {
   byId('admin-panel').hidden = false;
   byId('manage').setAttribute('aria-expanded', 'true');
-  if (!configured) notice('抽奖管理尚未设置私密暗号，请先完成站点配置。', true);
+  notice(admin ? '' : configured ? '可以先验证旧暗号，或到「我的账号」绑定站长权限。' : '请从「我的账号」登录已绑定的站长账号。', true);
 }
 
 function action(id, fn, adminAction = false) {
@@ -305,6 +307,7 @@ try {
 
 try {
   setSession(await api('session'));
+  if (admin && params.get('manage') === '1') openAdmin();
   if (supplied !== null) {
     openAdmin();
     if (configured && supplied) setSession(await api('session', 'POST', { admin: supplied }));
