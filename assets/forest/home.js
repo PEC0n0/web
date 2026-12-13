@@ -1,4 +1,4 @@
-import {getShanghaiHour, setPreviewHour} from './landscape.js?v=20261105-painted';
+import {getShanghaiHour, setPreviewHour} from './landscape.js?v=20261213-pixelcore';
 
 const $ = selector => document.querySelector(selector);
 const nav = $('#forest-nav');

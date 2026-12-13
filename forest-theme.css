@@ -116,6 +116,7 @@ body.forest-site .forest-banner canvas {
   image-rendering: auto;
   pointer-events: none;
 }
+body.forest-site .forest-banner canvas[data-railway="pixelcore"] { image-rendering: pixelated; }
 body.forest-site .forest-banner-copy {
   position: relative;
   width: min(1120px,calc(100% - 96px));

@@ -117,7 +117,20 @@ if (typeof document !== 'undefined') {
   const canvas = document.getElementById('landscape');
   if (canvas && !canvas.dataset.forestStarted) {
     canvas.dataset.forestStarted = 'true';
-    startLandscape(canvas);
+    const fallback = error => {
+      if (error) console.info('PixelCore railway is unavailable. Using Canvas 2D.', error.message);
+      const replacement = canvas.cloneNode(false);
+      canvas.replaceWith(replacement);
+      replacement.dataset.railway = 'canvas';
+      startLandscape(replacement);
+    };
+    import('./pixelcore-railway.js?v=20261213').then(({ startRailway }) => {
+      requestPaint = startRailway(canvas, {
+        getHour: getCurrentHour,
+        getPalette,
+        onFallback: fallback
+      });
+    }).catch(fallback);
   }
 }
 
