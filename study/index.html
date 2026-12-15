@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Peco 学习站，收录电力系统分析、高电压与雷电防护、智能变电站技术。">
+  <meta name="description" content="Peco 学习站，收录电力系统分析、高电压与雷电防护、智能变电站技术、现代控制理论基础。">
   <meta name="theme-color" content="#40364c">
   <link rel="icon" href="/assets/favicon.svg?v=20261105-painted" type="image/svg+xml">
   <title>学习站 · Peco</title>
@@ -12,7 +12,7 @@
   <script defer src="engine.js"></script>
   <script defer src="course.js"></script>
   <script defer src="labs.js"></script>
-  <link rel="stylesheet" href="shelf.css">
+  <link rel="stylesheet" href="shelf.css?v=20261215-control">
   <script defer src="app.js?v=20261215"></script>
 </head>
 <body class="library">
@@ -21,7 +21,7 @@
     <section aria-labelledby="library">
       <h1 id="library">学习站</h1>
       <nav aria-label="课程分类">
-        <button aria-pressed="true" data-filter="all">全部课程</button><button aria-pressed="false" data-filter="power">电力系统</button><button aria-pressed="false" data-filter="hv">高电压</button><button aria-pressed="false" data-filter="station">智能变电站</button>
+        <button aria-pressed="true" data-filter="all">全部课程</button><button aria-pressed="false" data-filter="power">电力系统</button><button aria-pressed="false" data-filter="hv">高电压</button><button aria-pressed="false" data-filter="station">智能变电站</button><button aria-pressed="false" data-filter="control">现代控制</button>
       </nav>
       <div class="books">
         <a data-book="power" href="#plan">
@@ -35,6 +35,10 @@
         <a data-book="station" href="/study/substation/">
           <div><svg aria-hidden="true" viewBox="0 0 300 130"><path d="M28 25H272M28 105H272M80 25V53H69V77H91V53H80M80 77V105M150 25V42M150 88V105M220 25V53H209V77H231V53H220M220 77V105"/><circle cx="150" cy="56" r="14"/><circle cx="150" cy="74" r="14"/><circle cx="80" cy="25" r="4"/><circle cx="220" cy="105" r="4"/></svg></div>
           <small>逐页导学　/　259 页课件 + 设计案例</small><h2>智能变电站技术</h2><p>跟踪一次跳闸信号，读懂三层两网、IEC 61850 和采样同步，再看汤城站实例。</p><strong>开始跟学　→</strong>
+        </a>
+        <a data-book="control" href="/study/modern-control/">
+          <div><svg aria-hidden="true" viewBox="0 0 300 130"><path d="M18 14V112H285M18 110C46 110 54 19 93 19S135 73 172 73S213 48 240 48S265 58 285 58"/><path stroke-dasharray="5 5" d="M18 56H285"/><circle cx="93" cy="19" r="4"/><circle cx="172" cy="73" r="4"/></svg></div>
+          <small>复习手册　/　90 个知识点</small><h2>现代控制理论基础</h2><p>从状态空间建模到观测器设计，用闪卡记公式，做 10 道习题，按页码查找对应课件。</p><strong>打开手册　→</strong>
         </a>
       </div>
     </section>
