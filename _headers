@@ -1,3 +1,6 @@
+/study/substation/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+
 /preview/forest-railway/*
   X-Robots-Tag: noindex, nofollow, noarchive
   Cache-Control: no-cache

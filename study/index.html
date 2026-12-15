@@ -3,18 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Peco 学习站，收录电力系统分析互动课堂与高电压及雷电防护考点复习手册。">
+  <meta name="description" content="Peco 学习站，收录电力系统分析、高电压与雷电防护、智能变电站技术。">
   <meta name="theme-color" content="#40364c">
   <link rel="icon" href="/assets/favicon.svg?v=20261105-painted" type="image/svg+xml">
-  <title>电分课堂 · 一周学会计算主线</title>
+  <title>学习站 · Peco</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="forest.css?v=20261105-painted">
   <script defer src="engine.js"></script>
   <script defer src="course.js"></script>
   <script defer src="labs.js"></script>
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="shelf.css">
+  <script defer src="app.js?v=20261215"></script>
 </head>
-<body>
+<body class="library">
+  <div id="shelf">
+    <header><div><a href="/" class="logo">✦ peco.</a><a href="/carriage/">← 私人车厢</a></div></header>
+    <section aria-labelledby="library">
+      <h1 id="library">学习站</h1>
+      <nav aria-label="课程分类">
+        <button aria-pressed="true" data-filter="all">全部课程</button><button aria-pressed="false" data-filter="power">电力系统</button><button aria-pressed="false" data-filter="hv">高电压</button><button aria-pressed="false" data-filter="station">智能变电站</button>
+      </nav>
+      <div class="books">
+        <a data-book="power" href="#plan">
+          <div><svg aria-hidden="true" viewBox="0 0 300 130"><path d="M12 65H72V30H228V65H288M72 65V100H228V65M72 65H114l8 -15 14 30 14 -30 14 30 14 -30 8 15H228"/><circle cx="72" cy="65" r="5"/><circle cx="228" cy="65" r="5"/></svg></div>
+          <small>互动课堂　/　七天路线</small><h2>电力系统分析</h2><p>从复数功率和标幺值开始，跟着逐步例题计算潮流，再用交互实验验证结果。</p><strong>进入课堂　→</strong>
+        </a>
+        <a data-book="hv" href="/study/high-voltage/">
+          <div><svg aria-hidden="true" viewBox="0 0 300 130"><path d="M20 105H280M38 115V15M38 105Q43 18 76 20C125 20 177 75 279 83M38 64H201V105M76 20V105"/><circle cx="76" cy="20" r="4"/><circle cx="201" cy="64" r="4"/></svg></div>
+          <small>考点手册　/　25 个专题</small><h2>高电压与雷电防护</h2><p>按知识点复习放电、绝缘和防雷，查阅对应的课件原图。</p><strong>打开手册　→</strong>
+        </a>
+        <a data-book="station" href="/study/substation/">
+          <div><svg aria-hidden="true" viewBox="0 0 300 130"><path d="M28 25H272M28 105H272M80 25V53H69V77H91V53H80M80 77V105M150 25V42M150 88V105M220 25V53H209V77H231V53H220M220 77V105"/><circle cx="150" cy="56" r="14"/><circle cx="150" cy="74" r="14"/><circle cx="80" cy="25" r="4"/><circle cx="220" cy="105" r="4"/></svg></div>
+          <small>逐页导学　/　259 页课件 + 设计案例</small><h2>智能变电站技术</h2><p>跟踪一次跳闸信号，读懂三层两网、IEC 61850 和采样同步，再看汤城站实例。</p><strong>开始跟学　→</strong>
+        </a>
+      </div>
+    </section>
+  </div>
   <a class="skip" href="#content">跳到正文</a>
   <aside class="sidebar" aria-label="课程目录">
     <a class="brand" href="#plan"><span class="brand-mark" aria-hidden="true"><i></i></span><span>电分课堂<small>从电路到潮流</small></span></a>
@@ -23,7 +47,7 @@
       <a href="#lab/power">交互实验室<span>07</span></a>
       <a href="#formulas">公式与使用条件<span>∑</span></a>
       <a href="#mistakes">我的错题<span id="wrong-count">0</span></a>
-      <a href="/study/high-voltage/">高电压与雷电防护<span>↗</span></a>
+      <a href="/study/">全部课程<span>↗</span></a>
       <a href="/carriage/">返回私人车厢</a>
     </nav>
     <div class="nav-label">按顺序学习</div>

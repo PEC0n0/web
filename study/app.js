@@ -31,7 +31,7 @@
   }
   function planPage() {
     const next = course.find(l => !state.completed.includes(l.id)) || course.at(-1);
-    return `<div class="hero"><div><div class="eyebrow">电力系统分析 / 期中复习<span>还有一周 · 全部三份课件</span></div><h1>先看懂电路，<br>再一步步算出潮流。</h1><p class="intro">把复数功率、元件模型、标幺值和网络计算接起来。每节都有讲解、逐步例题和检查题，卡住时把算到的那一行发给我。</p><div class="actions"><a class="button-link primary" href="#lesson/${next.id}">${state.completed.length ? '继续学习' : '开始第一课'} <span aria-hidden="true">↗</span></a><a class="button-link secondary" href="#lab/power">先试功率实验</a><a class="button-link secondary" href="/study/high-voltage/">高电压与雷电防护复习手册 ↗</a></div></div><svg class="hero-symbol" viewBox="0 0 230 190" aria-hidden="true"><path d="M15 96H65M165 96H215M65 96V45H165V96M65 96V145H165V96" stroke="#bdcebd" fill="none" stroke-width="2"/><path d="M65 96H83L90 82L102 110L114 82L126 110L138 82L146 96H165" stroke="#235f4b" fill="none" stroke-width="3"/><circle cx="15" cy="96" r="6" fill="#235f4b"/><circle cx="215" cy="96" r="6" fill="#cf6039"/><text x="78" y="30" fill="#235f4b" font-size="15">P + jQ</text><text x="70" y="175" fill="#66726c" font-size="12">电路 · 功率 · 电压</text></svg></div>
+    return `<div class="hero"><div><div class="eyebrow">电力系统分析 / 期中复习<span>还有一周 · 全部三份课件</span></div><h1>先看懂电路，<br>再一步步算出潮流。</h1><p class="intro">把复数功率、元件模型、标幺值和网络计算接起来。每节都有讲解、逐步例题和检查题，卡住时把算到的那一行发给我。</p><div class="actions"><a class="button-link primary" href="#lesson/${next.id}">${state.completed.length ? '继续学习' : '开始第一课'} <span aria-hidden="true">↗</span></a><a class="button-link secondary" href="#lab/power">先试功率实验</a><a class="button-link secondary" href="/study/">全部课程 ↗</a></div></div><svg class="hero-symbol" viewBox="0 0 230 190" aria-hidden="true"><path d="M15 96H65M165 96H215M65 96V45H165V96M65 96V145H165V96" stroke="#bdcebd" fill="none" stroke-width="2"/><path d="M65 96H83L90 82L102 110L114 82L126 110L138 82L146 96H165" stroke="#235f4b" fill="none" stroke-width="3"/><circle cx="15" cy="96" r="6" fill="#235f4b"/><circle cx="215" cy="96" r="6" fill="#cf6039"/><text x="78" y="30" fill="#235f4b" font-size="15">P + jQ</text><text x="70" y="175" fill="#66726c" font-size="12">电路 · 功率 · 电压</text></svg></div>
     <div class="study-stats"><div><strong data-stat="read">0 / 15</strong><span>已读课程</span></div><div><strong data-stat="correct">0 / 36</strong><span>最近一次答对</span></div><div><strong>7</strong><span>可以调参数的实验</span></div></div>
     <h2>这一周怎么学</h2><p class="section-caption">按每天约 3 小时安排，包含学习、纸笔练习和回顾。用时是建议，可按你的空闲时间调整。</p>
     <p class="note">每天先用 15 分钟默写昨天的关键关系，再学本日内容；至少留一半时间自己算。页面例题可以逐步展开，先自己写下一步，再查看。今天先完成第一课，不用一次读完全部。</p>
@@ -67,8 +67,18 @@
     const wrong = allQuestions().filter(q => state.answers[q.id] && !state.answers[q.id].correct);
     return `<div class="eyebrow">回补薄弱点 / 最近一次结果</div><h1>我的错题</h1><p class="intro">${wrong.length ? `还有 ${wrong.length} 题需要重做。答对后会从这里移出，尝试次数仍会保留。` : '目前没有未订正的错题。先去课堂做题，遇到的卡点会记录在这里。'}</p>${wrong.length ? wrong.map(q => `<section><div class="wrong-heading"><h3>${q.lesson.title}</h3><a class="review-source" href="#lesson/${q.lesson.id}">回看讲解 ↗</a></div>${questionHTML(q,true)}</section>`).join('') : '<div class="empty-state">下次复习时，合上解析独立做一遍，确认自己能从已知条件走到答案。</div>'}`;
   }
+  const shelf=document.getElementById('shelf');
+  shelf?.addEventListener('click',event=>{
+    const button=event.target.closest('[data-filter]');
+    if(!button)return;
+    shelf.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    shelf.querySelectorAll('[data-book]').forEach(a=>a.hidden=button.dataset.filter!=='all' && button.dataset.filter!==a.dataset.book);
+  });
   function render() {
     window.LABS?.stop?.();
+    const atShelf = !!shelf && !location.hash.slice(1);
+    document.body.classList.toggle('library',atShelf);
+    if(atShelf){document.title='学习站 · Peco';window.scrollTo(0,0);return;}
     route = (location.hash.slice(1) || 'plan').split('/');
     let html, title;
     if (route[0] === 'lesson') { const l = course.find(l => l.id === route[1]); if (!l) { location.hash='#plan'; return; } html=lessonPage(l); title=l.title; }
